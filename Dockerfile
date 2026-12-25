@@ -5,6 +5,7 @@ ENV PATH="/usr/games:${PATH}"
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
       fortune-mod \
+      fortunes-min \
       cowsay \
       netcat-openbsd \
       bash \
