@@ -3,11 +3,14 @@ kind: Ingress
 metadata:
   name: wisecow
   annotations:
+    # use cert-manager cluster issuer for Let's Encrypt TLS
     cert-manager.io/cluster-issuer: letsencrypt-prod
+    # redirect plain HTTP requests to HTTPS
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
 spec:
   ingressClassName: nginx
   tls:
+    # replace wisecow.example.com with a real domain pointed to the cluster
     - hosts:
         - wisecow.example.com
       secretName: wisecow-tls

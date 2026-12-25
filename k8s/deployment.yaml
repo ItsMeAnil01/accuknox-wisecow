@@ -5,6 +5,7 @@ metadata:
   labels:
     app: wisecow
 spec:
+  # run 2 pods so one can handle traffic if the other restarts
   replicas: 2
   selector:
     matchLabels:
@@ -19,6 +20,7 @@ spec:
           image: ghcr.io/itsmeanil01/wisecow:latest
           ports:
             - containerPort: 4499
+          # wait until the app returns 200 before sending traffic
           readinessProbe:
             httpGet:
               path: /
@@ -26,6 +28,7 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 3
+          # restart the pod if it stops answering
           livenessProbe:
             httpGet:
               path: /
@@ -40,6 +43,7 @@ spec:
             limits:
               cpu: 500m
               memory: 256Mi
+          # match the non-root user created in the Dockerfile
           securityContext:
             runAsNonRoot: true
             runAsUser: 10001

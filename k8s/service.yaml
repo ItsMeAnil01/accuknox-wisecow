@@ -3,10 +3,12 @@ kind: Service
 metadata:
   name: wisecow
 spec:
+  # keep it internal since ingress exposes it outside the cluster
   type: ClusterIP
   selector:
     app: wisecow
   ports:
+    # forward service port 80 to wisecow port 4499 inside the pods
     - name: http
       port: 80
       targetPort: 4499

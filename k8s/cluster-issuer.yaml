@@ -4,11 +4,13 @@ metadata:
   name: letsencrypt-prod
 spec:
   acme:
+    # replace with a real email for Let's Encrypt cert notices
     email: you@example.com
     server: https://acme-v02.api.letsencrypt.org/directory
     privateKeySecretRef:
       name: letsencrypt-prod
     solvers:
+      # verify domain ownership through nginx ingress
       - http01:
           ingress:
             ingressClassName: nginx
