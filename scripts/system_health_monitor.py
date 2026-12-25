@@ -7,6 +7,7 @@ import sys
 import time
 
 
+# write logs to both console and a file
 def setup_logger(log_file):
     logging.basicConfig(
         level=logging.INFO,
@@ -25,6 +26,7 @@ def read_cpu_times():
     return idle, sum(parts)
 
 
+# compare two quick reads of /proc/stat to get cpu usage %
 def get_cpu_usage():
     idle1, total1 = read_cpu_times()
     time.sleep(0.5)
@@ -73,35 +75,36 @@ def main():
     setup_logger(args.log_file)
 
     try:
-        cpu = get_cpu_usage()
-        mem = get_memory_usage()
+        cpu_usage = get_cpu_usage()
+        mem_usage = get_memory_usage()
     except FileNotFoundError as exc:
         logging.error("This script requires Linux /proc metrics: %s", exc)
         return 2
 
-    disk = get_disk_usage(args.path)
-    procs = get_process_count()
+    disk_usage = get_disk_usage(args.path)
+    total_procs = get_process_count()
 
     logging.info(
         "CPU=%.1f%% MEM=%.1f%% DISK=%.1f%% PROCESSES=%d",
-        cpu,
-        mem,
-        disk,
-        procs,
+        cpu_usage,
+        mem_usage,
+        disk_usage,
+        total_procs,
     )
 
+    # collect alerts for any metric over the limit
     alerts = []
-    if cpu > args.cpu:
-        alerts.append(f"ALERT CPU usage {cpu:.1f}% > {args.cpu:.1f}%")
-    if mem > args.mem:
-        alerts.append(f"ALERT Memory usage {mem:.1f}% > {args.mem:.1f}%")
-    if disk > args.disk:
-        alerts.append(f"ALERT Disk usage {disk:.1f}% > {args.disk:.1f}%")
-    if procs > args.procs:
-        alerts.append(f"ALERT Running processes {procs} > {args.procs}")
+    if cpu_usage > args.cpu:
+        alerts.append(f"ALERT CPU usage {cpu_usage:.1f}% > {args.cpu:.1f}%")
+    if mem_usage > args.mem:
+        alerts.append(f"ALERT Memory usage {mem_usage:.1f}% > {args.mem:.1f}%")
+    if disk_usage > args.disk:
+        alerts.append(f"ALERT Disk usage {disk_usage:.1f}% > {args.disk:.1f}%")
+    if total_procs > args.procs:
+        alerts.append(f"ALERT Running processes {total_procs} > {args.procs}")
 
-    for alert in alerts:
-        logging.warning(alert)
+    for alert_msg in alerts:
+        logging.warning(alert_msg)
 
     return 1 if alerts else 0
 
